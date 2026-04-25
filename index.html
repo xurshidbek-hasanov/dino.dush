@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dinozavr O'yini</title>
+    <style>
+        /* --- CSS KODLARI --- */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f0f0;
+            overflow: hidden;
+        }
+
+        .game-container {
+            width: 600px;
+            height: 200px;
+            border-bottom: 3px solid #333;
+            position: relative;
+            background-color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        #score {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        #dino {
+            width: 50px;
+            height: 50px;
+            background-color: #27ae60;
+            position: absolute;
+            bottom: 0;
+            left: 50px;
+            border-radius: 5px;
+        }
+
+        /* Sakrash animatsiyasi */
+        .animate-jump {
+            animation: jump 0.5s ease-out;
+        }
+
+        @keyframes jump {
+            0% { bottom: 0; }
+            40% { bottom: 120px; }
+            60% { bottom: 120px; }
+            100% { bottom: 0; }
+        }
+
+        #cactus {
+            width: 25px;
+            height: 45px;
+            background-color: #c0392b;
+            position: absolute;
+            bottom: 0;
+            right: -30px;
+            animation: move 1.5s infinite linear;
+            border-radius: 3px 3px 0 0;
+        }
+
+        @keyframes move {
+            0% { right: -30px; }
+            100% { right: 100%; }
+        }
+
+        .instructions {
+            margin-top: 20px;
+            color: #666;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <div id="score">Hisob: 0</div>
+        <div id="dino"></div>
+        <div id="cactus"></div>
+    </div>
+
+    <div class="instructions">
+        <p>Sakrash uchun <b>Bo'sh joy (Space)</b> tugmasini bosing yoki ekranga teging!</p>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT KODLARI --- */
+        const dino = document.getElementById("dino");
+        const cactus = document.getElementById("cactus");
+        const scoreElement = document.getElementById("score");
+
+        let score = 0;
+        let isGameOver = false;
+
+        // Sakrash funksiyasi
+        function jump() {
+            if (!isGameOver && !dino.classList.contains("animate-jump")) {
+                dino.classList.add("animate-jump");
+                setTimeout(function() {
+                    dino.classList.remove("animate-jump");
+                }, 500);
+            }
+        }
+
+        // Tugma bosilishini kuzatish
+        document.addEventListener("keydown", function(event) {
+            if (event.code === "Space") {
+                jump();
+            }
+        });
+
+        // Mobil qurilmalar uchun teginishni kuzatish
+        document.addEventListener("touchstart", function() {
+            jump();
+        });
+
+        // To'qnashuvni va hisobni tekshirish
+        let checkDead = setInterval(function() {
+            if (isGameOver) return;
+
+            // Dinozavr va kaktusning joylashuvini olish
+            let dinoTop = parseInt(window.getComputedStyle(dino).getPropertyValue("top"));
+            let cactusLeft = parseInt(window.getComputedStyle(cactus).getPropertyValue("left"));
+
+            // To'qnashuv sodir bo'lganini aniqlash
+            if (cactusLeft < 90 && cactusLeft > 50 && dinoTop >= 150) {
+                isGameOver = true;
+                cactus.style.animation = "none"; // Kaktusni to'xtatish
+                cactus.style.display = "none";
+                alert("O'yin tugadi! \nSizning hisobingiz: " + Math.floor(score / 10));
+                location.reload(); // O'yinni qayta boshlash
+            } else {
+                score++;
+                scoreElement.innerHTML = "Hisob: " + Math.floor(score / 10);
+            }
+        }, 10);
+    </script>
+</body>
+</html>

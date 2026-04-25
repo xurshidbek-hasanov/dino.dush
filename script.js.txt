@@ -1,0 +1,48 @@
+const dino = document.getElementById("dino");
+const cactus = document.getElementById("cactus");
+const scoreElement = document.getElementById("score");
+
+let score = 0;
+
+// Sakrash funksiyasi
+function jump() {
+    if (dino.classList != "animate-jump") {
+        dino.classList.add("animate-jump");
+        setTimeout(function() {
+            dino.classList.remove("animate-jump");
+        }, 500);
+    }
+}
+
+// Tugma bosilganda yoki ekranga tegkanda sakrash
+document.addEventListener("keydown", function(event) {
+    if (event.code === "Space") {
+        jump();
+    }
+});
+
+document.addEventListener("touchstart", function() {
+    jump();
+});
+
+// To'qnashuvni tekshirish (har 10 millisekundda)
+let isAlive = setInterval(function() {
+    // Dinozavrning joriy koordinatalari
+    let dinoTop = parseInt(window.getComputedStyle(dino).getPropertyValue("top"));
+    
+    // Kaktusning joriy koordinatalari
+    let cactusLeft = parseInt(window.getComputedStyle(cactus).getPropertyValue("left"));
+
+    // To'qnashuv mantig'i
+    if (cactusLeft < 90 && cactusLeft > 50 && dinoTop >= 150) {
+        alert("O'yin tugadi! Sizning hisobingiz: " + score);
+        score = 0;
+        scoreElement.innerHTML = "Hisob: " + score;
+    } else {
+        // Kaktus har safar chapga o'tib ketganda ball qo'shish (taxminiy hisob)
+        if (cactusLeft < 50 && cactusLeft > 45) {
+            score++;
+            scoreElement.innerHTML = "Hisob: " + Math.floor(score / 5); 
+        }
+    }
+}, 10);
